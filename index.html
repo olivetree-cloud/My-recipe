@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>맛모아 레시피</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #FBF8F3;
+  --surface: #FFFFFF;
+  --surface2: #F4F0E8;
+  --text: #1C1917;
+  --text2: #6B6460;
+  --text3: #A09890;
+  --accent: #C84B2F;
+  --accent2: #E8763A;
+  --accent-bg: #FDF0EB;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
+  --blue: #2563EB;
+  --blue-bg: #EFF6FF;
+  --green: #16A34A;
+  --green-bg: #F0FDF4;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --serif: 'Noto Serif KR', serif;
+  --sans: 'Noto Sans KR', sans-serif;
+  --shadow: 0 2px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ── Header ── */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.logo {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  flex-shrink: 0;
+  letter-spacing: -0.5px;
+}
+.logo em { color: var(--accent); font-style: normal; }
+.search-wrap {
+  flex: 1;
+  position: relative;
+  max-width: 400px;
+}
+.search-wrap svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text3);
+  pointer-events: none;
+}
+#searchInput {
+  width: 100%;
+  padding: 9px 12px 9px 38px;
+  border: 1px solid var(--border2);
+  border-radius: 99px;
+  font-family: var(--sans);
+  font-size: 14px;
+  background: var(--surface2);
+  color: var(--text);
+  outline: none;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+#searchInput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,75,47,0.12); background: var(--surface); }
+.add-btn {
+  padding: 9px 18px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 99px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.add-btn:hover { background: #a83a22; }
+.add-btn:active { transform: scale(0.97); }
+
+/* ── Main ── */
+.main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+/* ── Category tabs ── */
+.cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 2rem; }
+.cat-tab {
+  padding: 7px 16px;
+  border: 1px solid var(--border2);
+  border-radius: 99px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+  background: var(--surface);
+  color: var(--text2);
+  transition: all 0.2s;
+}
+.cat-tab:hover { border-color: var(--accent); color: var(--accent); }
+.cat-tab.active { background: var(--accent); color: white; border-color: var(--accent); font-weight: 500; }
+
+/* ── AI Box ── */
+.ai-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 2.5rem;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.ai-box::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+.ai-box-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+.ai-badge {
+  padding: 3px 10px;
+  background: var(--green-bg);
+  color: var(--green);
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.ai-box-title { font-family: var(--serif); font-size: 17px; font-weight: 600; color: var(--text); }
+.ai-input-row { display: flex; gap: 8px; }
+#aiInput {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  font-family: var(--sans);
+  font-size: 14px;
+  background: var(--surface2);
+  color: var(--text);
+  outline: none;
+  transition: border 0.2s;
+}
+#aiInput:focus { border-color: var(--green); background: var(--surface); }
+.ai-go-btn {
+  padding: 10px 20px;
+  background: var(--green);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+.ai-go-btn:hover { background: #15803d; }
+.ai-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.chip {
+  padding: 5px 12px;
+  border: 1px solid var(--border2);
+  border-radius: 99px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text2);
+  background: var(--surface2);
+  transition: all 0.15s;
+}
+.chip:hover { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+.ai-result {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--green-bg);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(22,163,74,0.15);
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.75;
+  display: none;
+  white-space: pre-wrap;
+}
+.ai-result.visible { display: block; }
+
+/* ── Recipe Grid ── */
+.section-header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 1.25rem; }
+.section-title { font-family: var(--serif); font-size: 20px; font-weight: 600; color: var(--text); }
+.recipe-count { font-size: 13px; color: var(--text3); }
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+}
+.recipe-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+  box-shadow: var(--shadow);
+}
+.recipe-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); border-color: var(--border2); }
+.card-thumb {
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 58px;
+  position: relative;
+}
+.card-body { padding: 14px 16px 16px; }
+.card-name { font-family: var(--serif); font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.card-meta { display: flex; gap: 12px; font-size: 12px; color: var(--text3); margin-bottom: 10px; }
+.tag-row { display: flex; gap: 5px; flex-wrap: wrap; }
+.tag {
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.tag.korean { background: var(--accent-bg); color: var(--accent); }
+.tag.fusion { background: var(--blue-bg); color: var(--blue); }
+.tag.default { background: var(--surface2); color: var(--text2); }
+.empty-state { text-align: center; padding: 3rem; color: var(--text3); font-size: 15px; grid-column: 1 / -1; }
+
+/* ── Modal ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 0;
+  max-width: 540px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.modal-hero {
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 72px;
+  position: relative;
+}
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.85);
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text2);
+  transition: background 0.15s;
+}
+.modal-close:hover { background: white; }
+.modal-body { padding: 1.5rem; }
+.modal-title { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.modal-meta { display: flex; gap: 16px; font-size: 13px; color: var(--text2); margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+.modal-section-title { font-size: 14px; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+.ingredient-list { margin-bottom: 1.5rem; }
+.ingredient-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.ingredient-item:last-child { border-bottom: none; }
+.ingredient-name { color: var(--text); }
+.ingredient-amount { color: var(--text2); font-weight: 500; }
+.steps-list { }
+.step-item { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+.step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.step-text { font-size: 14px; color: var(--text); line-height: 1.7; }
+
+/* ── Add Recipe Modal ── */
+.form-group { margin-bottom: 1rem; }
+.form-label { font-size: 13px; font-weight: 500; color: var(--text2); display: block; margin-bottom: 5px; }
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  font-family: var(--sans);
+  font-size: 14px;
+  background: var(--surface2);
+  color: var(--text);
+  outline: none;
+  transition: border 0.2s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); background: var(--surface); }
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; padding: 1rem 1.5rem; border-top: 1px solid var(--border); }
+.btn-cancel {
+  padding: 9px 18px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text2);
+  font-family: var(--sans);
+  font-size: 14px;
+  cursor: pointer;
+}
+.btn-save {
+  padding: 9px 22px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: white;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-save:hover { background: #a83a22; }
+
+/* ── Loading spinner ── */
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(22,163,74,0.3); border-top-color: var(--green); border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+  .header-inner { padding: 0 1rem; height: 56px; }
+  .main { padding: 1.25rem 1rem; }
+  .add-btn span { display: none; }
+  .recipe-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .card-thumb { height: 110px; font-size: 42px; }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">맛<em>모아</em></div>
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="레시피 검색..." oninput="filterRecipes()" />
+    </div>
+    <button class="add-btn" onclick="openAddModal()">+ <span>레시피 추가</span></button>
+  </div>
+</header>
+
+<main class="main">
+  <!-- Category tabs -->
+  <div class="cat-tabs" id="catTabs">
+    <div class="cat-tab active" onclick="setTab('all', this)">전체</div>
+    <div class="cat-tab" onclick="setTab('한식', this)">한식</div>
+    <div class="cat-tab" onclick="setTab('퓨전', this)">한국 퓨전</div>
+    <div class="cat-tab" onclick="setTab('국물', this)">국물 요리</div>
+    <div class="cat-tab" onclick="setTab('반찬', this)">반찬</div>
+    <div class="cat-tab" onclick="setTab('간식', this)">간식/디저트</div>
+  </div>
+
+  <!-- AI Box -->
+  <div class="ai-box">
+    <div class="ai-box-header">
+      <span class="ai-box-title">AI 레시피 추천</span>
+      <span class="ai-badge">AI</span>
+    </div>
+    <div class="ai-input-row">
+      <input type="text" id="aiInput" placeholder="오늘 뭐 먹고 싶으세요? (예: 매콤한 거, 두부로 만들 수 있는 것)" onkeydown="if(event.key==='Enter') getAi()" />
+      <button class="ai-go-btn" onclick="getAi()">추천받기</button>
+    </div>
+    <div class="ai-chips">
+      <div class="chip" onclick="quickAi('매콤하고 얼큰한 국물 요리 추천해줘')">🌶 매콤한 요리</div>
+      <div class="chip" onclick="quickAi('손님 초대용 한식 요리 추천해줘')">👥 손님 초대용</div>
+      <div class="chip" onclick="quickAi('15분 안에 만들 수 있는 간단한 한식 요리')">⚡ 15분 요리</div>
+      <div class="chip" onclick="quickAi('한국식 퓨전 브런치 메뉴 추천해줘')">☕ 퓨전 브런치</div>
+      <div class="chip" onclick="quickAi('냉장고에 김치, 계란, 두부가 있어. 뭐 만들어 먹을까?')">🥚 김치+계란+두부</div>
+    </div>
+    <div class="ai-result" id="aiResult"></div>
+  </div>
+
+  <!-- Recipe list -->
+  <div class="section-header">
+    <div class="section-title">레시피 컬렉션</div>
+    <div class="recipe-count" id="recipeCount"></div>
+  </div>
+  <div class="recipe-grid" id="recipeGrid"></div>
+</main>
+
+<!-- Recipe Detail Modal -->
+<div class="modal-overlay" id="detailModal" onclick="e => { if(e.target===this) closeDetail(); }">
+  <div class="modal" id="detailModalInner">
+    <div class="modal-hero" id="detailHero">
+      <button class="modal-close" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-title" id="detailTitle"></div>
+      <div class="modal-meta" id="detailMeta"></div>
+      <div class="modal-section-title">재료</div>
+      <div class="ingredient-list" id="detailIngredients"></div>
+      <div class="modal-section-title">만드는 법</div>
+      <div class="steps-list" id="detailSteps"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Recipe Modal -->
+<div class="modal-overlay" id="addModal" onclick="closeAddIfOut(event)">
+  <div class="modal" style="max-width: 480px;">
+    <div class="modal-body">
+      <div class="modal-title" style="margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);">새 레시피 추가</div>
+      <div class="form-group">
+        <label class="form-label">이모지 & 이름</label>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="addEmoji" class="form-input" style="width:60px;text-align:center;" value="🍽" maxlength="2" />
+          <input type="text" id="addName" class="form-input" placeholder="예: 김치찌개" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">카테고리</label>
+          <select id="addCat" class="form-select">
+            <option value="한식">한식</option>
+            <option value="퓨전">한국 퓨전</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">종류</label>
+          <select id="addType" class="form-select">
+            <option value="국물">국물 요리</option>
+            <option value="반찬">반찬</option>
+            <option value="간식">간식/디저트</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">조리 시간</label>
+          <input type="text" id="addTime" class="form-input" placeholder="예: 30분" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">난이도</label>
+          <select id="addLevel" class="form-select">
+            <option>쉬움</option>
+            <option>중</option>
+            <option>어려움</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">재료 (한 줄에 하나, 예: 두부 1/2모)</label>
+        <textarea id="addIngredients" class="form-textarea" placeholder="두부 1/2모&#10;간장 2큰술&#10;참기름 1큰술"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">만드는 법 (한 줄에 한 단계)</label>
+        <textarea id="addSteps" class="form-textarea" placeholder="두부를 깍둑 썰기 한다.&#10;팬에 기름을 두르고 중불로 굽는다."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeAddModal()">취소</button>
+      <button class="btn-save" onclick="saveRecipe()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'matmoa_recipes_v2';
+const DEFAULT_RECIPES = [
+  { id:1, name:'부대찌개', emoji:'🍲', cat:'퓨전', type:'국물', time:'40분', level:'중', tags:['퓨전','국물'],
+    bg:'#FFF5F2',
+    ingredients:[['햄 (스팸)','1캔'],['소시지','6개'],['김치','1컵'],['두부','1/2모'],['떡','1/2컵'],['다진 마늘','1큰술'],['고추장','1큰술'],['된장','1작은술'],['육수','3컵']],
+    steps:['육수를 냄비에 붓고 중불에서 끓인다.','고추장, 된장, 다진 마늘을 넣고 섞는다.','햄, 소시지, 김치를 넣고 10분 끓인다.','두부와 떡을 넣고 5분 더 끓인다.','라면 사리를 추가해도 맛있다.'] },
+  { id:2, name:'김치볶음밥', emoji:'🍳', cat:'한식', type:'반찬', time:'15분', level:'쉬움', tags:['한식','빠른'],
+    bg:'#FFF5F2',
+    ingredients:[['밥','2공기'],['김치','1컵'],['참기름','1큰술'],['간장','1큰술'],['버터','1큰술'],['계란','2개'],['파','2줄기']],
+    steps:['팬에 버터를 녹이고 김치를 볶는다.','밥을 넣고 간장을 뿌려 강불에서 볶는다.','참기름을 두르고 불을 끈다.','계란 프라이를 만들어 위에 올린다.'] },
+  { id:3, name:'크림 떡볶이', emoji:'🌶️', cat:'퓨전', type:'간식', time:'25분', level:'중', tags:['퓨전','매콤'],
+    bg:'#EFF6FF',
+    ingredients:[['떡볶이 떡','300g'],['생크림','1/2컵'],['고추장','2큰술'],['설탕','1큰술'],['어묵','2장'],['물','1컵'],['모짜렐라','1/4컵']],
+    steps:['물에 고추장, 설탕을 넣고 끓인다.','떡과 어묵을 넣고 중불로 10분 끓인다.','생크림을 넣고 2분 더 볶는다.','치즈를 올려 마무리한다.'] },
+  { id:4, name:'된장찌개', emoji:'🥘', cat:'한식', type:'국물', time:'30분', level:'쉬움', tags:['한식','건강'],
+    bg:'#FFF5F2',
+    ingredients:[['된장','2큰술'],['두부','1/2모'],['애호박','1/2개'],['양파','1/2개'],['다진 마늘','1큰술'],['대파','1대'],['멸치육수','2컵']],
+    steps:['멸치 육수를 끓인다.','된장을 풀어 넣고 마늘을 추가한다.','두부, 호박, 양파를 넣고 10분 끓인다.','대파를 넣고 불을 끈다.'] },
+  { id:5, name:'갈릭 간장 치킨', emoji:'🍗', cat:'퓨전', type:'반찬', time:'50분', level:'중', tags:['퓨전','치킨'],
+    bg:'#EFF6FF',
+    ingredients:[['닭다리살','500g'],['마늘','8쪽'],['간장','3큰술'],['꿀','2큰술'],['올리브오일','2큰술'],['후추','약간'],['파슬리','약간']],
+    steps:['닭다리에 소금 후추로 밑간한다.','올리브오일에 마늘을 볶는다.','닭을 넣고 겉면을 구운 뒤 간장, 꿀을 추가한다.','뚜껑을 덮고 15분 조린다.','파슬리를 뿌려 완성한다.'] },
+  { id:6, name:'잡채', emoji:'🍜', cat:'한식', type:'반찬', time:'45분', level:'중', tags:['한식','명절'],
+    bg:'#FFF5F2',
+    ingredients:[['당면','200g'],['소고기','100g'],['시금치','1줌'],['당근','1/2개'],['양파','1/2개'],['표고버섯','3개'],['간장','3큰술'],['설탕','1큰술'],['참기름','2큰술']],
+    steps:['당면을 끓는 물에 삶아 물기를 뺀다.','소고기를 간장, 설탕으로 볶는다.','각 채소를 따로 볶는다.','모든 재료를 섞고 참기름으로 무친다.'] },
+];
+
+function loadRecipes() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : DEFAULT_RECIPES;
+  } catch { return DEFAULT_RECIPES; }
+}
+function saveRecipes(list) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
+}
+
+let recipes = loadRecipes();
+let currentTab = 'all';
+
+function getFiltered() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  return recipes.filter(r => {
+    const matchTab = currentTab === 'all' || r.cat === currentTab || r.type === currentTab;
+    const matchQ = !q || r.name.includes(q) || (r.tags || []).some(t => t.toLowerCase().includes(q));
+    return matchTab && matchQ;
+  });
+}
+
+function renderGrid() {
+  const list = getFiltered();
+  const grid = document.getElementById('recipeGrid');
+  const count = document.getElementById('recipeCount');
+  count.textContent = `${list.length}개`;
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty-state">레시피가 없어요. 새로 추가해 보세요!</div>';
+    return;
+  }
+  grid.innerHTML = list.map(r => {
+    const tagHtml = (r.tags || []).map(t => {
+      const cls = t === '퓨전' ? 'fusion' : t === '한식' ? 'korean' : 'default';
+      return `<span class="tag ${cls}">${t}</span>`;
+    }).join('');
+    return `
+      <div class="recipe-card" onclick="openDetail(${r.id})">
+        <div class="card-thumb" style="background:${r.bg || '#FFF5F2'};">${r.emoji}</div>
+        <div class="card-body">
+          <div class="card-name">${r.name}</div>
+          <div class="card-meta"><span>⏱ ${r.time}</span><span>👨‍🍳 ${r.level}</span></div>
+          <div class="tag-row">${tagHtml}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function setTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderGrid();
+}
+function filterRecipes() { renderGrid(); }
+
+function openDetail(id) {
+  const r = recipes.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('detailHero').style.background = r.bg || '#FFF5F2';
+  document.getElementById('detailHero').childNodes[0].textContent = r.emoji;
+  document.getElementById('detailTitle').textContent = r.name;
+  document.getElementById('detailMeta').innerHTML = `<span>⏱ ${r.time}</span><span>👨‍🍳 난이도: ${r.level}</span><span>${r.cat}</span>`;
+  document.getElementById('detailIngredients').innerHTML = r.ingredients.map(([n,a]) =>
+    `<div class="ingredient-item"><span class="ingredient-name">${n}</span><span class="ingredient-amount">${a}</span></div>`
+  ).join('');
+  document.getElementById('detailSteps').innerHTML = r.steps.map((s,i) =>
+    `<div class="step-item"><div class="step-num">${i+1}</div><div class="step-text">${s}</div></div>`
+  ).join('');
+  document.getElementById('detailModal').classList.add('open');
+}
+function closeDetail() { document.getElementById('detailModal').classList.remove('open'); }
+document.getElementById('detailModal').addEventListener('click', e => { if(e.target === document.getElementById('detailModal')) closeDetail(); });
+
+function openAddModal() { document.getElementById('addModal').classList.add('open'); }
+function closeAddModal() { document.getElementById('addModal').classList.remove('open'); }
+function closeAddIfOut(e) { if(e.target === document.getElementById('addModal')) closeAddModal(); }
+
+function saveRecipe() {
+  const name = document.getElementById('addName').value.trim();
+  if (!name) { alert('이름을 입력해주세요.'); return; }
+  const ingredientLines = document.getElementById('addIngredients').value.trim().split('\n').filter(Boolean);
+  const ingredients = ingredientLines.map(l => {
+    const parts = l.trim().split(/\s+/);
+    const amount = parts.length > 1 ? parts.slice(1).join(' ') : '';
+    return [parts[0], amount];
+  });
+  const steps = document.getElementById('addSteps').value.trim().split('\n').filter(Boolean);
+  const cat = document.getElementById('addCat').value;
+  const newRecipe = {
+    id: Date.now(),
+    name,
+    emoji: document.getElementById('addEmoji').value || '🍽',
+    cat,
+    type: document.getElementById('addType').value,
+    time: document.getElementById('addTime').value || '?',
+    level: document.getElementById('addLevel').value,
+    tags: [cat],
+    bg: cat === '퓨전' ? '#EFF6FF' : '#FFF5F2',
+    ingredients: ingredients.length ? ingredients : [['재료','']],
+    steps: steps.length ? steps : ['조리법을 입력해주세요.'],
+  };
+  recipes.unshift(newRecipe);
+  saveRecipes(recipes);
+  closeAddModal();
+  renderGrid();
+  ['addName','addTime','addIngredients','addSteps'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('addEmoji').value = '🍽';
+}
+
+async function getAi() {
+  const q = document.getElementById('aiInput').value.trim();
+  if (!q) return;
+  const el = document.getElementById('aiResult');
+  el.className = 'ai-result visible';
+  el.innerHTML = '<span class="spinner"></span> AI가 요리를 고민 중이에요...';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 600,
+        system: '당신은 한식과 한국 퓨전 요리 전문 셰프입니다. 사용자의 요청에 맞는 요리 2~3가지를 추천해주세요. 각 요리 이름, 한 줄 설명, 핵심 재료, 팁 한 가지를 포함해주세요. 친근하고 따뜻한 말투로 간결하게 답해주세요.',
+        messages: [{ role: 'user', content: q }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.find(b => b.type === 'text')?.text || '추천을 불러오지 못했어요.';
+    el.textContent = text;
+  } catch {
+    el.textContent = '잠시 후 다시 시도해주세요.';
+  }
+}
+function quickAi(text) { document.getElementById('aiInput').value = text; getAi(); }
+
+renderGrid();
+</script>
+</body>
+</html>
